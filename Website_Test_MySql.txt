@@ -1,0 +1,599 @@
+create database website_test;
+
+use website_test;
+create table Web_Score ( 
+	Category_ID varchar(10) primary key,
+    Category_Name varchar(100)not null,
+    Weight decimal(10,2) not null,
+    Score decimal(10,2)not null,
+    Status varchar(100)
+);
+INSERT INTO Web_Score (Category_ID, Category_Name, Weight, Score, Status) VALUES
+    ('C1', 'Performance', 0.25, 68.6, 'Needs Improvement'),
+    ('C2', 'Accessibility', 0.25, 77.6, 'Good'),
+    ('C3', 'Best Practices', 0.25, 85.6, 'Good'),
+    ('C4', 'SEO', 0.25, 83.44, 'Good'),
+    ('OVR', 'Overall Score', 1, 78.8, 'Good');
+
+
+CREATE TABLE Performance_Factor (
+    SubFactor_ID VARCHAR(10) primary key,
+    Category_ID VARCHAR(10) not null ,
+    SubFactor_Name VARCHAR(100) not null,
+    Weight DECIMAL(5,3) not null,
+    Score DECIMAL(5,3) not null,
+    Status VARCHAR(100)not null,
+     FOREIGN KEY (Category_ID)
+        REFERENCES Web_Score(Category_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Performance_Factor (SubFactor_ID, Category_ID, SubFactor_Name, Weight, Score, Status) VALUES
+    ('P1', 'C1', 'Largest Contentful Paint (LCP)', 0.25, 73.3, 'Good'),
+    ('P2', 'C1', 'Total Blocking Time (TBT)', 0.3, 62.45, 'Needs Improvement'),
+    ('P3', 'C1', 'Cumulative Layout Shift (CLS)', 0.25, 75.85, 'Good'),
+    ('P4', 'C1', 'First Contentful Paint (FCP)', 0.1, 53.65, 'Needs Improvement'),
+    ('P5', 'C1', 'Speed Index', 0.1, 72, 'Good');
+
+CREATE TABLE accessibility_factor (
+    SubFactor_ID VARCHAR(10) primary key,
+    Category_ID VARCHAR(10) not null ,
+    SubFactor_Name VARCHAR(100) not null,
+    Weight DECIMAL(5,3) not null,
+    Score DECIMAL(5,3) not null,
+    Status VARCHAR(100)not null,
+     FOREIGN KEY (Category_ID)
+        REFERENCES Web_Score(Category_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO accessibility_factor(SubFactor_ID, Category_ID, SubFactor_Name, Weight, Score, Status) VALUES
+    ('A1', 'C2', 'Color Contrast', 0.2, 71.5, 'Good'),
+    ('A2', 'C2', 'Image Alt Text', 0.2, 75.65, 'Good'),
+    ('A3', 'C2', 'Form Labels', 0.15, 64.55, 'Good'),
+    ('A4', 'C2', 'Keyboard Navigation', 0.15, 85.25, 'Good'),
+    ('A5', 'C2', 'ARIA Attributes', 0.15, 87.2, 'Good'),
+    ('A6', 'C2', 'Heading Structure', 0.15, 83.9, 'Good');
+
+CREATE TABLE BestPractices_Factor(
+    SubFactor_ID VARCHAR(10) primary key,
+    Category_ID VARCHAR(10) not null ,
+    SubFactor_Name VARCHAR(100) not null,
+    Weight DECIMAL(5,2) not null,
+    Score DECIMAL(5,2) not null,
+    Status VARCHAR(100)not null,
+     FOREIGN KEY (Category_ID)
+        REFERENCES Web_Score(Category_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO BestPractices_Factor(SubFactor_ID, Category_ID, SubFactor_Name, Weight, Score, Status) VALUES
+    ('B1', 'C3', 'HTTPS Security', 0.25, 93, 'Excellent'),
+    ('B2', 'C3', 'JavaScript Errors', 0.2, 86.6, 'Good'),
+    ('B3', 'C3', 'Console Errors', 0.15, 86.1, 'Good'),
+    ('B4', 'C3', 'Deprecated APIs', 0.15, 86.5, 'Good'),
+    ('B5', 'C3', 'Third-Party Libraries', 0.15, 74.1, 'Good'),
+    ('B6', 'C3', 'Image Optimization', 0.1, 80.5, 'Good');
+    
+CREATE TABLE SEO_Factor(
+    SubFactor_ID VARCHAR(10) primary key,
+    Category_ID VARCHAR(10) not null ,
+    SubFactor_Name VARCHAR(100) not null,
+    Weight DECIMAL(5,2) not null,
+    Score DECIMAL(5,2) not null,
+    Status VARCHAR(100)not null,
+     FOREIGN KEY (Category_ID)
+        REFERENCES Web_Score(Category_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO  SEO_Factor(SubFactor_ID, Category_ID, SubFactor_Name, Weight, Score, Status) VALUES
+    ('S1', 'C4', 'Meta Title', 0.25, 75, 'Good'),
+    ('S2', 'C4', 'Meta Description', 0.2, 96.89, 'Excellent'),
+    ('S3', 'C4', 'Heading Structure', 0.2, 79.8, 'Excellent'),
+    ('S4', 'C4', 'Robots.txt', 0.15, 94, 'Excellent'),
+    ('S5', 'C4', 'Sitemap.xml', 0.1, 50.5, 'Needs Improvement'),
+    ('S6', 'C4', 'Mobile Friendliness', 0.1, 95.75, 'Excellent');
+
+
+CREATE TABLE LCP_P1 (
+    Factor_ID VARCHAR(10)primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+     FOREIGN KEY (SubFactor_ID)
+        REFERENCES Performance_Factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+
+);
+
+INSERT INTO LCP_P1 ( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+    ('P1F1', 'P1', 'Time to First Byte', 200, 'ms', 100, 800, 0.2, 86),
+    ('P1F2', 'P1', 'HTML Download Time', 100, 'ms', 50, 300, 0.1, 80),
+    ('P1F3', 'P1', 'CSS Blocking Time', 90, 'ms', 20, 200, 0.15, 61),
+    ('P1F4', 'P1', 'Largest Image Download', 400, 'ms', 300, 1200, 0.25, 89),
+    ('P1F5', 'P1', 'Largest Element Render', 500, 'ms', 200, 800, 0.2, 50),
+    ('P1F6', 'P1', 'Font Loading Time', 160, 'ms', 140, 200, 0.1, 67);
+
+use website_analysis ;
+CREATE TABLE TBT_P2 (
+    Factor_ID VARCHAR(10)primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES Performance_Factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO TBT_P2 ( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+ ('P2F1', 'P2', 'JavaScript Execution Time', 170, 'ms', 50, 600, 0.3, 78),
+    ('P2F2', 'P2', 'Long Tasks', 130, 'ms', 20, 300, 0.25, 61),
+    ('P2F3', 'P2', 'Main Thread Blocking', 220, 'ms', 30, 400, 0.2, 49),
+    ('P2F4', 'P2', 'Third-Party Script Time', 210, 'ms', 50, 500, 0.15, 64),
+    ('P2F5', 'P2', 'DOM Processing Time', 120, 'ms', 20, 200, 0.1, 44);
+
+CREATE TABLE CLS_P3 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES Performance_Factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO CLS_P3 ( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+    ('P3F1', 'P3', 'Images Without Dimensions', 2, 'Count', 0, 10, 0.25, 80),
+    ('P3F2', 'P3', 'Ads Causing Shift', 1, 'Count', 0, 5, 0.2, 80),
+    ('P3F3', 'P3', 'Dynamic Content Shifts', 3, 'Count', 0, 10, 0.2, 70),
+    ('P3F4', 'P3', 'Font Swap Events', 2, 'Count', 0, 8, 0.15, 75),
+    ('P3F5', 'P3', 'Layout Shift Events', 4, 'Count', 0, 15, 0.2, 73);
+
+CREATE TABLE FCP_P4 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES Performance_Factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO FCP_P4 ( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+   ('P4F1', 'P4', 'DNS Lookup', 45, 'ms', 10, 200, 0.1, 82),
+    ('P4F2', 'P4', 'TCP Connection', 60, 'ms', 20, 300, 0.15, 86),
+    ('P4F3', 'P4', 'SSL Handshake', 120, 'ms', 50, 500, 0.15, 84),
+    ('P4F4', 'P4', 'Time to First Byte', 420, 'ms', 100, 800, 0.25, 54),
+    ('P4F5', 'P4', 'CSS Blocking', 150, 'ms', 20, 250, 0.15, 43),
+    ('P4F6', 'P4', 'First Paint Render', 320, 'ms', 100, 1000, 0.2, 76);
+
+
+CREATE TABLE SI_P5 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES Performance_Factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO SI_P5 ( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+  ('P5F1', 'P5', 'Above-Fold Image Load', 850, 'ms', 200, 2000, 0.25, 64),
+    ('P5F2', 'P5', 'CSS Render Time', 180, 'ms', 50, 500, 0.2, 71),
+    ('P5F3', 'P5', 'JavaScript Render Time', 320, 'ms', 100, 1000, 0.2, 76),
+    ('P5F4', 'P5', 'DOM Render Time', 140, 'ms', 50, 600, 0.15, 84),
+    ('P5F5', 'P5', 'Visual Completion', 2200, 'ms', 1000, 5000, 0.2, 70);
+
+CREATE TABLE Factor_A1 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value decimal(2,1) not null,
+    Unit VARCHAR(100)not null,
+    Min_value decimal(2,1) not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES accessibility_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_A1 ( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+    ('A1F1', 'A1', 'Contrast Ratio', 5.8, 'Ratio',4.5, 7, 0.4, 48),
+    ('A1F2', 'A1', 'Low Contrast Text', 3, 'Elements',   0,   20, 0.25, 85),
+    ('A1F3', 'A1', 'Low Contrast Buttons', 1, 'Elements',0,  10, 0.2, 90),
+    ('A1F4', 'A1', 'Low Contrast Links', 2, 'Elements',  0,  15, 0.15, 87);
+
+CREATE TABLE Factor_A2 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES accessibility_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_A2 ( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+    ('A2F1', 'A2', 'Missing Alt Text', 3, 'Images', 2, 20, 0.35, 94),
+    ('A2F2', 'A2', 'Empty Alt Attributes', 2, 'Images', 0, 15, 0.25, 87),
+    ('A2F3', 'A2', 'Decorative Images Tagged', 18, 'Images', 15, 20, 0.2, 40),
+    ('A2F4', 'A2', 'Total Images Scanned', 48, 'Images', 20, 100, 0.2, 65);
+
+CREATE TABLE Factor_A3 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES accessibility_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_A3( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+	('A3F1', 'A3', 'Missing Labels', 2, 'Inputs', 0, 15, 0.35, 87),
+    ('A3F2', 'A3', 'Placeholder-Only Inputs', 3, 'Inputs', 0, 10, 0.25, 70),
+    ('A3F3', 'A3', 'Required Fields', 18, 'Inputs', 10, 20, 0.2, 20),
+    ('A3F4', 'A3', 'Total Inputs Scanned', 25, 'Inputs', 10, 50, 0.2, 63);
+
+CREATE TABLE Factor_A4 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES accessibility_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_A4( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+	('A4F1', 'A4', 'Keyboard Traps', 1, 'Issues', 0, 10, 0.35, 90),
+    ('A4F2', 'A4', 'Missing Focus Indicators', 2, 'Elements', 0, 15, 0.25, 87),
+    ('A4F3', 'A4', 'Tab Order Errors', 3, 'Errors', 0, 20, 0.2, 85),
+    ('A4F4', 'A4', 'Focusable Elements', 20, 'Elements', 10, 50, 0.2, 75);
+
+CREATE TABLE Factor_A5 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES accessibility_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_A5( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+	   ('A5F1', 'A5', 'Missing ARIA Labels', 2, 'Elements', 0, 20, 0.35, 90),
+    ('A5F2', 'A5', 'Invalid ARIA Roles', 1, 'Elements', 0, 10, 0.25, 90),
+    ('A5F3', 'A5', 'Missing Descriptions', 3, 'Elements', 0, 15, 0.25, 80),
+    ('A5F4', 'A5', 'Landmark Errors', 1, 'Errors', 0, 8, 0.15, 88);
+
+
+
+CREATE TABLE Factor_B1 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES bestpractices_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_B1( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+     ('B1F1', 'B1', 'Mixed Content Warnings', 1, 'Warnings', 0, 10, 0.3, 90),
+    ('B1F2', 'B1', 'HTTPS Enabled', 1, 'Status', 0, 1, 0.25, 100),
+    ('B1F3', 'B1', 'SSL Certificate Valid', 1, 'Status', 0, 1, 0.25, 100),
+    ('B1F4', 'B1', 'Secure Cookies', 12, 'Cookies', 0, 15, 0.2, 80);
+
+CREATE TABLE Factor_B2 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES bestpractices_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_B2( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+     ('B2F1', 'B2', 'Runtime Errors', 2, 'Errors', 0, 20, 0.35, 90),
+    ('B2F2', 'B2', 'Syntax Errors', 1, 'Errors', 0, 10, 0.25, 90),
+    ('B2F3', 'B2', 'Promise Rejections', 3, 'Errors', 0, 15, 0.2, 80),
+    ('B2F4', 'B2', 'Failed Resource Loads', 2, 'Resources', 0, 12, 0.2, 83);
+
+CREATE TABLE Factor_B3 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES bestpractices_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_B3( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+     ('B3F1', 'B3', 'Console Errors', 3, 'Errors', 0, 20, 0.35, 85),
+    ('B3F2', 'B3', 'Console Warnings', 5, 'Warnings', 0, 30, 0.2, 83),
+    ('B3F3', 'B3', 'Failed Network Requests', 2, 'Requests', 0, 15, 0.25, 87),
+    ('B3F4', 'B3', 'Missing Resources', 1, 'Resources', 0, 10, 0.2, 90);
+
+CREATE TABLE Factor_B4 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES bestpractices_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_B4( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+	('B4F1', 'B4', 'Deprecated JS APIs', 2, 'APIs', 0, 15, 0.35, 87),
+    ('B4F2', 'B4', 'Deprecated HTML Tags', 1, 'Tags', 0, 10, 0.2, 90),
+    ('B4F3', 'B4', 'Deprecated CSS Properties', 3, 'Properties', 0, 20, 0.25, 85),
+    ('B4F4', 'B4', 'Vendor-Prefixed Code', 4, 'Rules', 0, 25, 0.2, 84);
+
+CREATE TABLE Factor_B5 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES bestpractices_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_B5( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+	  ('B5F1', 'B5', 'Outdated Libraries', 2, 'Libraries', 0, 15, 0.35, 87),
+    ('B5F2', 'B5', 'Vulnerable Libraries', 1, 'Libraries', 0, 10, 0.35, 90),
+    ('B5F3', 'B5', 'Total Libraries Detected', 12, 'Libraries', 5, 30, 0.15, 28),
+    ('B5F4', 'B5', 'CDN-Hosted Libraries', 8, 'Libraries', 0, 15, 0.15, 53);
+
+CREATE TABLE Factor_B6 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES bestpractices_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_B6( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+  ('B6F1', 'B6', 'Oversized Images', 3, 'Images', 0, 20, 0.35, 85),
+    ('B6F2', 'B6', 'WebP/AVIF Images Used', 18, 'Images', 0, 25, 0.2, 72),
+    ('B6F3', 'B6', 'Lazy-Loaded Images', 15, 'Images', 0, 20, 0.25, 75),
+    ('B6F4', 'B6', 'Compressed Images', 22, 'Images', 0, 25, 0.2, 88);
+
+
+CREATE TABLE Factor_S1 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES seo_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_S1( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+ ('S1F1', 'S1', 'Title Length', 55, 'Characters', 30, 60, 0.83, NULL),
+    ('S1F2', 'S1', 'Title Exists', 1, 'Status', 0, 1, 0.25, 100),
+    ('S1F3', 'S1', 'Duplicate Title', 0, 'Pages', 0, 10, 0.25, 100),
+    ('S1F4', 'S1', 'Keyword Present in Title', 1, 'Status', 0, 1, 0.25, 100);
+
+CREATE TABLE Factor_S2 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES seo_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_S2( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+ ('S2F1', 'S2', 'Description Length', 145, 'Characters', 120, 160, 0.25, 100),
+    ('S2F2', 'S2', 'Description Exists', 1, 'Status', 0, 1, 0.25, 100),
+    ('S2F3', 'S2', 'Duplicate Description', 0, 'Pages', 0, 10, 0.25, 100),
+    ('S2F4', 'S2', 'Keyword Present in Description', 1, 'Status', 0, 1, 0.25, 100);
+
+CREATE TABLE Factor_S3 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES seo_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_S3( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+  ('S3F1', 'S3', 'Missing H1', 0, 'Headings', 0, 10, 0.3, 100),
+    ('S3F2', 'S3', 'H1 Count', 1, 'Count', 1, 3, 0.3, 100),
+    ('S3F3', 'S3', 'H2 Count', 8, 'Count', 2, 15, 0.2, 46),
+    ('S3F4', 'S3', 'H3 Count', 12, 'Count', 3, 20, 0.2, 53);
+
+CREATE TABLE Factor_S4 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES seo_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_S4( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+ ('S4F1', 'S4', 'Robots.txt Exists', 1, 'Status', 0, 1, 0.25, 100),
+    ('S4F2', 'S4', 'Crawling Allowed', 1, 'Status', 0, 1, 0.3, 100),
+    ('S4F3', 'S4', 'Sitemap Referenced in Robots.txt', 1, 'Status', 0, 1, 0.25, 100),
+    ('S4F4', 'S4', 'Disallow Rules', 3, 'Rules', 0, 10, 0.2, 70);
+
+CREATE TABLE Factor_S5 (
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES seo_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_S5( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+  ('S5F1', 'S5', 'Sitemap Exists', 1, 'Status', 0, 1, 0.3, 100),
+    ('S5F2', 'S5', 'Valid XML Format', 1, 'Status', 0, 1, 0.25, 100),
+    ('S5F3', 'S5', 'Total URLs Listed', 150, 'URLs', 50, 500, 0.25, 22),
+    ('S5F4', 'S5', 'Recently Updated (< 30 days)', 1, 'Status', 0, 1, 0.2, 100);
+
+CREATE TABLE Factor_S6(
+    Factor_ID VARCHAR(10) primary key,
+    SubFactor_ID VARCHAR(10),
+    Factor_Name VARCHAR(100)not null,
+    Current_Value int not null,
+    Unit VARCHAR(100)not null,
+    Min_value int not null,
+    Max_Value int not null,
+    weight DECIMAL(5,2)not null,
+    Score DECIMAL(5,2) not null,
+    FOREIGN KEY (SubFactor_ID)
+        REFERENCES seo_factor(SubFactor_ID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+INSERT INTO Factor_S6( Factor_ID,  SubFactor_ID, Factor_Name ,Current_Value, Unit, Min_value,  Max_Value, weight, Score) VALUES
+ ('S6F1', 'S6', 'Responsive Viewport', 1, 'Status', 1, 1, 0.3, 100),
+    ('S6F2', 'S6', 'Text Too Small to Read', 2, 'Elements', 5, 20, 0.25, 90),
+    ('S6F3', 'S6', 'Touch Targets Too Close', 1, 'Elements', 0, 15, 0.25, 93),
+    ('S6F4', 'S6', 'Horizontal Scroll Present', 0, 'Status', 0, 1, 0.2, 100);
+
